@@ -269,6 +269,30 @@ namespace gyx
         ~list() { clear(); }
         list(const list &other) = delete;
         list &operator=(const list &other) = delete;
+        list(list &&other) noexcept : sentinel(other.sentinel.next_, other.sentinel.prev_), size_(other.size_)
+        {
+            if (!other.size_) // 特判，如果other没有容量，应该让哨兵自连
+            {
+                sentinel.next_ = &sentinel;
+                sentinel.prev_ = &sentinel;
+            }
+            else
+            {
+                sentinel.next_->prev_ = &sentinel;
+                sentinel.prev_->next_ = &sentinel;
+            }
+            other.sentinel.next_ = &(other.sentinel);
+            other.sentinel.prev_ = &(other.sentinel);
+            other.size_ = 0;
+        }
+        list &operator=(list &&other) noexcept
+        {
+            if (this != &other)
+            {
+                list::swap(other);
+            }
+            return *this;
+        }
 
         /*---容量---*/
         size_type size() const { return size_; }

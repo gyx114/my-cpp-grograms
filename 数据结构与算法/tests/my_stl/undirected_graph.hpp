@@ -28,7 +28,7 @@ namespace gyx
         }
     };
 
-    struct DescendingOrder // 降排列vector，优先取序号大的节点
+    struct DescendingOrder // 降序排列vector，优先取序号大的节点
     {
         void operator()(vector<size_t> &v) const
         {
@@ -43,7 +43,7 @@ namespace gyx
         /*
         使用邻接链表存储的无向图类
         点用数字代表，从1开始
-        边包括有向边和无向边
+        边包括有权边和无权边
         */
     public:
         struct edge // 边
