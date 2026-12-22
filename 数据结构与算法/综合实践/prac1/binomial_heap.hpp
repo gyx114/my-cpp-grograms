@@ -95,21 +95,28 @@ namespace gyx
         }
 
         binomial_heap union_heap(binomial_heap &&h1, binomial_heap &&h2) // 合并两个堆，返回新堆
-        {
+        {                                                                // 本质二进制加法，当前位不同就直接1，两个1就进位
             binomial_heap ret;
+            auto it = ret.ptrees.begin();
             while (!h1.ptrees.empty() || !h2.ptrees.empty()) // 归并处理
             {
                 node_type *selected = nullptr;
                 if (!h1.ptrees.empty() && !h2.ptrees.empty())
                 {
-                    if (h1.ptrees.front()->level <= h2.ptrees.front()->level)
+                    if (h1.ptrees.front()->level < h2.ptrees.front()->level)
                     {
                         selected = h1.ptrees.front();
                         h1.ptrees.pop_front();
                     }
-                    else
+                    else if (h2.ptrees.front()->level < h1.ptrees.front()->level)
                     {
                         selected = h2.ptrees.front();
+                        h2.ptrees.pop_front();
+                    }
+                    else
+                    { // 同level，可以直接合成一个大树
+                        selected = link_trees(h1.ptrees.front(), h2.ptrees.front());
+                        h1.ptrees.pop_front();
                         h2.ptrees.pop_front();
                     }
                 }
@@ -125,13 +132,11 @@ namespace gyx
                 }
 
                 // ret中插入被选中的树
-                auto it = ret.ptrees.begin();
                 while (true)
                 {
                     if (it == ret.ptrees.end() || (*it)->level > selected->level)
                     {
-                        ret.ptrees.insert(it, selected);
-                        ret.n += 1ULL << (selected->level);
+                        it = ret.ptrees.insert(it, selected);
                         break; // 循环出口，在合适的位置插入
                     }
                     else if ((*it)->level < selected->level)
@@ -142,12 +147,11 @@ namespace gyx
                     { // 遇到了level相同的树，需要合并成更大的
                         auto tmp = *it;
                         it = ret.ptrees.erase(it);
-                        ret.n -= (1ULL << (tmp->level));
-                        node_type *new_node = new node_type(tmp, selected);
-                        selected = new_node;
+                        selected = link_trees(tmp, selected);
                     }
                 }
             }
+            ret.n = h1.n + h2.n;
             h1.n = 0;
             h2.n = 0;
             return ret;

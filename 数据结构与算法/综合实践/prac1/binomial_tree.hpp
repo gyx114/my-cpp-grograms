@@ -18,49 +18,6 @@ namespace gyx
         tree_node *father;      // 父节点
         tree_node(const T &v) : val(v), is_infinitesimal(false), sons(), level(0), father(nullptr) {}
 
-        tree_node(tree_node *&pt1, tree_node *&pt2) // 两个树合并，要求必须level相同，合成level+1的树
-        {
-            Cmp cmp{};
-            if (cmp(*pt1, *pt2))
-            { // 1为根，2为子树
-                pt1->sons.push_back(pt2);
-                pt2->father = pt1;
-
-                val = pt1->val;
-                is_infinitesimal = pt1->is_infinitesimal;
-                sons = move(pt1->sons);
-                level = pt1->level + 1;
-                father = nullptr;
-                // 此时孩子们的父亲还指向pt1，需要更新为this
-                for (auto psubtree : sons)
-                {
-                    psubtree->father = this;
-                }
-                delete pt1;
-                pt1 = nullptr;
-                pt2 = nullptr;
-            }
-            else
-            { // 2为根，1为子树
-                pt2->sons.push_back(pt1);
-                pt1->father = pt2;
-
-                val = pt2->val;
-                is_infinitesimal = pt2->is_infinitesimal;
-                sons = move(pt2->sons);
-                level = pt2->level + 1;
-                father = nullptr;
-                // 此时孩子们的父亲还指向pt2，需要更新为this
-                for (auto psubtree : sons)
-                {
-                    psubtree->father = this;
-                }
-                delete pt2;
-                pt1 = nullptr;
-                pt2 = nullptr;
-            }
-        }
-
         bool operator<(const tree_node &other) const noexcept
         {
             if (is_infinitesimal)
@@ -84,6 +41,26 @@ namespace gyx
             del_tree(nd);
         }
         delete rt;
+    }
+
+    template <typename T, typename Cmp = less<>>
+    inline tree_node<T, Cmp> *link_trees(tree_node<T, Cmp> *pt1, tree_node<T, Cmp> *pt2) // 两个树合并，要求必须level相同，合成level+1的树，返回胜出者指针
+    {
+        Cmp cmp{};
+        if (cmp(*pt1, *pt2))
+        { // 1为根，2为子树
+            pt1->sons.push_back(pt2);
+            pt1->level++;
+            pt2->father = pt1;
+            return pt1;
+        }
+        else
+        { // 2为根，1为子树
+            pt2->sons.push_back(pt1);
+            pt2->level++;
+            pt1->father = pt2;
+            return pt2;
+        }
     }
 
 } // namespace gyx
