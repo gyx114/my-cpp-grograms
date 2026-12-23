@@ -14,7 +14,7 @@ namespace gyx
         T val;
         bool is_infinitesimal;  // 是否是无穷小
         list<tree_node *> sons; // 孩子们
-        size_t level;           // 以此节点为根的数的层级
+        size_t level;           // 以此节点为根的树的层级
         tree_node *father;      // 父节点
         tree_node(const T &v) : val(v), is_infinitesimal(false), sons(), level(0), father(nullptr) {}
 
