@@ -15,9 +15,9 @@ namespace gyx
 
 #pragma region 非const遍历实现
     template <typename tree_node, typename Op>
-    void pre_order_impl_recursion(tree_node *rt, Op &op) // 递归版先序遍历实现
+    void pre_order_impl_recursion(tree_node *rt, Op &&op, tree_node *nil = nullptr) // 递归版先序遍历实现,nil空节点判断时用
     {
-        if (!rt)
+        if (rt == nil)
         {
             return;
         }
@@ -26,9 +26,9 @@ namespace gyx
         pre_order_impl_recursion(rt->right(), op);
     }
     template <typename tree_node, typename Op>
-    void in_order_impl_recursion(tree_node *rt, Op &op) // 递归版中序遍历实现
+    void in_order_impl_recursion(tree_node *rt, Op &&op, tree_node *nil = nullptr) // 递归版中序遍历实现
     {
-        if (!rt)
+        if (rt == nil)
         {
             return;
         }
@@ -37,9 +37,9 @@ namespace gyx
         in_order_impl_recursion(rt->right(), op);
     }
     template <typename tree_node, typename Op>
-    void post_order_impl_recursion(tree_node *rt, Op &op) // 递归版后序遍历实现
+    void post_order_impl_recursion(tree_node *rt, Op &&op, tree_node *nil = nullptr) // 递归版后序遍历实现
     {
-        if (!rt)
+        if (rt == nil)
         {
             return;
         }
@@ -49,9 +49,9 @@ namespace gyx
     }
 
     template <typename tree_node, typename Op>
-    void level_order_impl(tree_node *rt, Op &op) // 层序遍历，使用队列
+    void level_order_impl(tree_node *rt, Op &&op, tree_node *nil = nullptr) // 层序遍历，使用队列
     {
-        if (!rt)
+        if (rt == nil)
         {
             return;
         }
@@ -61,11 +61,11 @@ namespace gyx
         {
             auto tmp = q.front();
             op(tmp);
-            if (tmp->left())
+            if (tmp->left() != nil)
             {
                 q.push(tmp->left());
             }
-            if (tmp->right())
+            if (tmp->right() != nil)
             {
                 q.push(tmp->right());
             }
@@ -74,15 +74,15 @@ namespace gyx
     }
 
     template <typename tree_node, typename Op>
-    void pre_order_impl_iter(tree_node *rt, Op &op) // 迭代版本先序遍历实现
+    void pre_order_impl_iter(tree_node *rt, Op &&op, tree_node *nil = nullptr) // 迭代版本先序遍历实现
     {
         stack<tree_node *> st;
         tree_node *cur = rt;
-        while (cur || !st.empty())
+        while (cur != nil || !st.empty())
         {
-            while (cur)
+            while (cur != nil)
             {
-                if (cur->right())
+                if (cur->right() != nil)
                 {
                     st.push(cur->right());
                 }
@@ -97,13 +97,13 @@ namespace gyx
         }
     }
     template <typename tree_node, typename Op>
-    void in_order_impl_iter(tree_node *rt, Op &op) // 迭代版本中序遍历实现
+    void in_order_impl_iter(tree_node *rt, Op &&op, tree_node *nil = nullptr) // 迭代版本中序遍历实现
     {
         stack<tree_node *> st;
         tree_node *cur = rt;
-        while (cur || !st.empty())
+        while (cur != nil || !st.empty())
         {
-            while (cur)
+            while (cur != nil)
             {
                 st.push(cur);
                 cur = cur->left();
@@ -117,14 +117,14 @@ namespace gyx
         }
     }
     template <typename tree_node, typename Op>
-    void post_order_impl_iter(tree_node *rt, Op &op) // 迭代版后序遍历实现
+    void post_order_impl_iter(tree_node *rt, Op &&op, tree_node *nil = nullptr) // 迭代版后序遍历实现
     {
         stack<tree_node *> st;
         tree_node *cur = rt;
-        tree_node *last = nullptr;
-        while (cur || !st.empty())
+        tree_node *last = nil;
+        while (cur != nil || !st.empty())
         {
-            while (cur)
+            while (cur != nil)
             {
                 st.push(cur);
                 cur = cur->left();
@@ -132,7 +132,7 @@ namespace gyx
             if (!st.empty())
             {
                 cur = st.top();
-                if (cur->right() && cur->right() != last)
+                if (cur->right() != nil && cur->right() != last)
                 {
                     cur = cur->right();
                 }
@@ -141,7 +141,7 @@ namespace gyx
                     last = cur;
                     op(cur);
                     st.pop();
-                    cur = nullptr;
+                    cur = nil;
                 }
             }
         }
@@ -150,9 +150,9 @@ namespace gyx
 
 #pragma region const遍历实现
     template <typename tree_node, typename Op>
-    void pre_order_impl_recursion(const tree_node *rt, Op &op) // 递归版先序遍历实现
+    void pre_order_impl_recursion(const tree_node *rt, Op &&op, const tree_node *nil = nullptr) // 递归版先序遍历实现
     {
-        if (!rt)
+        if (rt == nil)
         {
             return;
         }
@@ -161,9 +161,9 @@ namespace gyx
         pre_order_impl_recursion(rt->right(), op);
     }
     template <typename tree_node, typename Op>
-    void in_order_impl_recursion(const tree_node *rt, Op &op) // 递归版中序遍历实现
+    void in_order_impl_recursion(const tree_node *rt, Op &&op, const tree_node *nil = nullptr) // 递归版中序遍历实现
     {
-        if (!rt)
+        if (rt == nil)
         {
             return;
         }
@@ -172,9 +172,9 @@ namespace gyx
         in_order_impl_recursion(rt->right(), op);
     }
     template <typename tree_node, typename Op>
-    void post_order_impl_recursion(const tree_node *rt, Op &op) // 递归版后序遍历实现
+    void post_order_impl_recursion(const tree_node *rt, Op &&op, const tree_node *nil = nullptr) // 递归版后序遍历实现
     {
-        if (!rt)
+        if (rt == nil)
         {
             return;
         }
@@ -184,9 +184,9 @@ namespace gyx
     }
 
     template <typename tree_node, typename Op>
-    void level_order_impl(const tree_node *rt, Op &op) // 层序遍历，使用队列
+    void level_order_impl(const tree_node *rt, Op &&op, const tree_node *nil = nullptr) // 层序遍历，使用队列
     {
-        if (!rt)
+        if (rt == nil)
         {
             return;
         }
@@ -196,11 +196,11 @@ namespace gyx
         {
             auto tmp = q.front();
             op(tmp);
-            if (tmp->left())
+            if (tmp->left() != nil)
             {
                 q.push(tmp->left());
             }
-            if (tmp->right())
+            if (tmp->right() != nil)
             {
                 q.push(tmp->right());
             }
@@ -209,15 +209,15 @@ namespace gyx
     }
 
     template <typename tree_node, typename Op>
-    void pre_order_impl_iter(const tree_node *rt, Op &op) // 迭代版本先序遍历实现
+    void pre_order_impl_iter(const tree_node *rt, Op &&op, const tree_node *nil = nullptr) // 迭代版本先序遍历实现
     {
         stack<const tree_node *> st;
         const tree_node *cur = rt;
-        while (cur || !st.empty())
+        while (cur != nil || !st.empty())
         {
-            while (cur)
+            while (cur != nil)
             {
-                if (cur->right())
+                if (cur->right() != nil)
                 {
                     st.push(cur->right());
                 }
@@ -232,13 +232,13 @@ namespace gyx
         }
     }
     template <typename tree_node, typename Op>
-    void in_order_impl_iter(const tree_node *rt, Op &op) // 迭代版本中序遍历实现
+    void in_order_impl_iter(const tree_node *rt, Op &&op, const tree_node *nil = nullptr) // 迭代版本中序遍历实现
     {
         stack<const tree_node *> st;
         const tree_node *cur = rt;
-        while (cur || !st.empty())
+        while (cur != nil || !st.empty())
         {
-            while (cur)
+            while (cur != nil)
             {
                 st.push(cur);
                 cur = cur->left();
@@ -252,14 +252,14 @@ namespace gyx
         }
     }
     template <typename tree_node, typename Op>
-    void post_order_impl_iter(const tree_node *rt, Op &op) // 迭代版后序遍历实现
+    void post_order_impl_iter(const tree_node *rt, Op &&op, const tree_node *nil = nullptr) // 迭代版后序遍历实现
     {
         stack<const tree_node *> st;
         const tree_node *cur = rt;
-        const tree_node *last = nullptr;
-        while (cur || !st.empty())
+        const tree_node *last = nil;
+        while (cur != nil || !st.empty())
         {
-            while (cur)
+            while (cur != nil)
             {
                 st.push(cur);
                 cur = cur->left();
@@ -267,7 +267,7 @@ namespace gyx
             if (!st.empty())
             {
                 cur = st.top();
-                if (cur->right() && cur->right() != last)
+                if (cur->right() != nil && cur->right() != last)
                 {
                     cur = cur->right();
                 }
@@ -276,7 +276,7 @@ namespace gyx
                     last = cur;
                     op(cur);
                     st.pop();
-                    cur = nullptr;
+                    cur = nil;
                 }
             }
         }

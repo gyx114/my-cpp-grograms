@@ -16,24 +16,24 @@ namespace gyx
     class BST
     {
     public:
-        class tree_node
+        class bst_tree_node
         {
             friend class BST;
 
         private:
-            T val_;             // 值
-            tree_node *parent_; // 父节点(根节点为nullptr)
-            size_t lft_sz_;     // 左子树节点数
-            tree_node *left_;   // 左孩子
-            tree_node *right_;  // 右孩子
+            T val_;                 // 值
+            bst_tree_node *parent_; // 父节点(根节点为nullptr)
+            size_t lft_sz_;         // 左子树节点数
+            bst_tree_node *left_;   // 左孩子
+            bst_tree_node *right_;  // 右孩子
 
         public:
-            explicit tree_node(const T &v, tree_node *p = nullptr, size_t left_size = 0, tree_node *l = nullptr, tree_node *r = nullptr) : val_(v), parent_(p), lft_sz_(left_size), left_(l), right_(r) {}
-            explicit tree_node(T &&v, tree_node *p = nullptr, size_t left_size = 0, tree_node *l = nullptr, tree_node *r = nullptr) : val_(move(v)), parent_(p), lft_sz_(left_size), left_(l), right_(r) {}
-            ~tree_node() {}
+            explicit bst_tree_node(const T &v, bst_tree_node *p = nullptr, size_t left_size = 0, bst_tree_node *l = nullptr, bst_tree_node *r = nullptr) : val_(v), parent_(p), lft_sz_(left_size), left_(l), right_(r) {}
+            explicit bst_tree_node(T &&v, bst_tree_node *p = nullptr, size_t left_size = 0, bst_tree_node *l = nullptr, bst_tree_node *r = nullptr) : val_(move(v)), parent_(p), lft_sz_(left_size), left_(l), right_(r) {}
+            ~bst_tree_node() {}
 
-            tree_node(const tree_node &other) = default;
-            tree_node(tree_node &&other) noexcept : val_(move(other.val_)), parent_(other.parent_), lft_sz_(other.lft_sz_), left_(other.left_), right_(other.right_)
+            bst_tree_node(const bst_tree_node &other) = default;
+            bst_tree_node(bst_tree_node &&other) noexcept : val_(move(other.val_)), parent_(other.parent_), lft_sz_(other.lft_sz_), left_(other.left_), right_(other.right_)
             {
                 other.left_ = nullptr;
                 other.right_ = nullptr;
@@ -41,9 +41,9 @@ namespace gyx
                 other.lft_sz_ = 0;
             }
 
-            tree_node &operator=(const tree_node &other) = default;
+            bst_tree_node &operator=(const bst_tree_node &other) = default;
 
-            tree_node &operator=(tree_node &&other) noexcept
+            bst_tree_node &operator=(bst_tree_node &&other) noexcept
             {
                 if (this != &other)
                 {
@@ -63,26 +63,26 @@ namespace gyx
             T &value() { return val_; }
             const T &value() const { return val_; }
             size_t left_size() const { return lft_sz_; }
-            tree_node *left() { return left_; }
-            tree_node *right() { return right_; }
-            const tree_node *left() const { return left_; }
-            const tree_node *right() const { return right_; }
-            tree_node *parent() { return parent_; }
-            const tree_node *parent() const { return parent_; }
+            bst_tree_node *left() { return left_; }
+            bst_tree_node *right() { return right_; }
+            const bst_tree_node *left() const { return left_; }
+            const bst_tree_node *right() const { return right_; }
+            bst_tree_node *parent() { return parent_; }
+            const bst_tree_node *parent() const { return parent_; }
         };
 
     private:
-        tree_node *root_;
+        bst_tree_node *root_;
         size_t size_;
         Cmp cmp;
 
         void destroy() // 后序，迭代地析构所有节点
         {
-            post_order([](tree_node *n) -> void
+            post_order([](bst_tree_node *n) -> void
                        { delete n; });
         }
 
-        size_t get_height(const tree_node *rt) const
+        size_t get_height(const bst_tree_node *rt) const
         {
             if (!rt)
             {
@@ -92,11 +92,11 @@ namespace gyx
         }
 
         template <typename U = T, typename std::enable_if<std::is_same<U, int>::value, int>::type = 0>
-        pair<tree_node *, tree_node *> find_val_impl(const T &val, bool is_testing, bool insert_mode = false) // 如果是实验使用，第二个参数应为true ; 如果是插入操作调用此函数，应传递true
-        {                                                                                                     // 返回pair<prev,cur>,找到cur应不为空
+        pair<bst_tree_node *, bst_tree_node *> find_val_impl(const T &val, bool is_testing, bool insert_mode = false) // 如果是实验使用，第二个参数应为true ; 如果是插入操作调用此函数，应传递true
+        {                                                                                                             // 返回pair<prev,cur>,找到cur应不为空
             int xor_sum = 0;
-            tree_node *prev = nullptr;
-            tree_node *cur = root_;
+            bst_tree_node *prev = nullptr;
+            bst_tree_node *cur = root_;
             while (cur)
             {
                 xor_sum ^= cur->val_;
@@ -119,12 +119,12 @@ namespace gyx
             {
                 std::cout << (((insert_mode && cur) || (!insert_mode && !cur)) ? 0 : xor_sum) << "\n";
             }
-            return pair<tree_node *, tree_node *>(prev, cur);
+            return pair<bst_tree_node *, bst_tree_node *>(prev, cur);
         }
 
         template <typename U = T, typename std::enable_if<std::is_same<U, int>::value, int>::type = 0>
-        pair<tree_node *, tree_node *> find_idx_impl(size_t idx, bool is_testing) // 如果是实验使用，第二个参数应为true
-        {                                                                         // 返回pair<prev,cur>
+        pair<bst_tree_node *, bst_tree_node *> find_idx_impl(size_t idx, bool is_testing) // 如果是实验使用，第二个参数应为true
+        {                                                                                 // 返回pair<prev,cur>
             int xor_sum = 0;
             if (idx == 0 || idx > size_)
             {
@@ -132,11 +132,11 @@ namespace gyx
                 {
                     std::cout << "0\n";
                 }
-                return pair<tree_node *, tree_node *>(nullptr, nullptr);
+                return pair<bst_tree_node *, bst_tree_node *>(nullptr, nullptr);
             }
             idx--;
-            tree_node *prev = nullptr;
-            tree_node *cur = root_;
+            bst_tree_node *prev = nullptr;
+            bst_tree_node *cur = root_;
             while (cur)
             {
                 xor_sum ^= cur->val_;
@@ -161,13 +161,13 @@ namespace gyx
             {
                 std::cout << (cur ? xor_sum : 0) << "\n";
             }
-            return pair<tree_node *, tree_node *>(prev, cur);
+            return pair<bst_tree_node *, bst_tree_node *>(prev, cur);
         }
 
-        pair<tree_node *, tree_node *> find_val_impl(const T &val)
+        pair<bst_tree_node *, bst_tree_node *> find_val_impl(const T &val)
         {
-            tree_node *prev = nullptr;
-            tree_node *cur = root_;
+            bst_tree_node *prev = nullptr;
+            bst_tree_node *cur = root_;
             while (cur)
             {
                 if (cmp(val, cur->val_))
@@ -186,13 +186,13 @@ namespace gyx
                 }
             }
 
-            return pair<tree_node *, tree_node *>(prev, cur);
+            return pair<bst_tree_node *, bst_tree_node *>(prev, cur);
         }
 
-        pair<tree_node *, tree_node *> find_idx_impl(size_t idx)
+        pair<bst_tree_node *, bst_tree_node *> find_idx_impl(size_t idx)
         {
-            tree_node *prev = nullptr;
-            tree_node *cur = root_;
+            bst_tree_node *prev = nullptr;
+            bst_tree_node *cur = root_;
             while (cur)
             {
                 if (idx < cur->lft_sz_)
@@ -211,12 +211,12 @@ namespace gyx
                     break;
                 }
             }
-            return pair<tree_node *, tree_node *>(prev, cur);
+            return pair<bst_tree_node *, bst_tree_node *>(prev, cur);
         }
 
-        void maintain_lft_sz(tree_node *cur, bool add_or_sub) // 维护cur的祖先的lft_sz,第二个参数如果为true则+1，否则-1
+        void maintain_lft_sz(bst_tree_node *cur, bool add_or_sub) // 维护cur的祖先的lft_sz,第二个参数如果为true则+1，否则-1
         {
-            tree_node *tmp = cur->parent_;
+            bst_tree_node *tmp = cur->parent_;
             bool from_lft = ((tmp) && (tmp->left_ == cur));
             while (tmp)
             {
@@ -236,7 +236,7 @@ namespace gyx
             }
         }
 
-        void erase_pointer_impl(tree_node *prev, tree_node *cur)
+        void erase_pointer_impl(bst_tree_node *prev, bst_tree_node *cur)
         {
             if (!cur)
             {
@@ -300,7 +300,7 @@ namespace gyx
             else // 左右子树都有,用右子树最小节点来顶替
             {
                 // 找右子树最小值
-                tree_node *rgt_child_min = cur->right_;
+                bst_tree_node *rgt_child_min = cur->right_;
                 while (rgt_child_min->left_)
                 {
                     rgt_child_min = rgt_child_min->left_;
@@ -311,7 +311,7 @@ namespace gyx
                 // K是const的，swap时尝试移动/拷贝赋值都会报错
                 // 所以，更通用的做法是把 "对cur赋值" 变成 "新建一个节点来顶替cur"
 
-                tree_node *new_node_to_replace = new tree_node(rgt_child_min->val_, prev, cur->lft_sz_, cur->left_, cur->right_); // 新建替代节点
+                bst_tree_node *new_node_to_replace = new bst_tree_node(rgt_child_min->val_, prev, cur->lft_sz_, cur->left_, cur->right_); // 新建替代节点
 
                 // 让cur的父节点连接替代节点，断掉cur和prev的联系
                 if (!prev)
@@ -373,7 +373,7 @@ namespace gyx
         BST(const T &val, BST &&l, BST &&r, Cmp cmp_ = {}) : size_(l.size_ + r.size_ + 1), cmp(cmp_) // 左右子树构造，只接受右值
         {
             size_t leftsize = l.size();
-            root_ = new tree_node(val, nullptr, leftsize, l.root_, r.root_);
+            root_ = new bst_tree_node(val, nullptr, leftsize, l.root_, r.root_);
             if (root_->left_)
             {
                 root_->left_->parent_ = root_;
@@ -388,7 +388,7 @@ namespace gyx
         BST(T &&val, BST &&l, BST &&r, Cmp cmp_ = {}) : size_(l.size_ + r.size_ + 1), cmp(cmp_) // 左右子树构造
         {
             size_t leftsize = l.size();
-            root_ = new tree_node(move(val), nullptr, leftsize, l.root_, r.root_);
+            root_ = new bst_tree_node(move(val), nullptr, leftsize, l.root_, r.root_);
             if (root_->left_)
             {
                 root_->left_->parent_ = root_;
@@ -408,54 +408,54 @@ namespace gyx
 
 #pragma region 非const遍历接口
         template <typename Operation_type>
-        void pre_order(Operation_type &&op, recursive_t) { pre_order_impl_recursion(root_, op); } // 递归先序,操作类必须能接受tree_node*
+        void pre_order(Operation_type &&op, recursive_t) { pre_order_impl_recursion(root_, op); } // 递归先序,操作类必须能接受bst_tree_node*
         template <typename Operation_type>
-        void pre_order(Operation_type &&op, iterative_t) { pre_order_impl_iter(root_, op); } // 迭代先序,操作类必须能接受tree_node*
+        void pre_order(Operation_type &&op, iterative_t) { pre_order_impl_iter(root_, op); } // 迭代先序,操作类必须能接受bst_tree_node*
         template <typename Operation_type>
-        void pre_order(Operation_type &&op) { pre_order_impl_iter(root_, op); } // 默认迭代先序,操作类必须能接受tree_node*
+        void pre_order(Operation_type &&op) { pre_order_impl_iter(root_, op); } // 默认迭代先序,操作类必须能接受bst_tree_node*
 
         template <typename Operation_type>
-        void in_order(Operation_type &&op, recursive_t) { in_order_impl_recursion(root_, op); } // 递归中序,操作类必须能接受tree_node*
+        void in_order(Operation_type &&op, recursive_t) { in_order_impl_recursion(root_, op); } // 递归中序,操作类必须能接受bst_tree_node*
         template <typename Operation_type>
-        void in_order(Operation_type &&op, iterative_t) { in_order_impl_iter(root_, op); } // 迭代中序,操作类必须能接受tree_node*
+        void in_order(Operation_type &&op, iterative_t) { in_order_impl_iter(root_, op); } // 迭代中序,操作类必须能接受bst_tree_node*
         template <typename Operation_type>
-        void in_order(Operation_type &&op) { in_order_impl_iter(root_, op); } // 默认迭代中序,操作类必须能接受tree_node*
+        void in_order(Operation_type &&op) { in_order_impl_iter(root_, op); } // 默认迭代中序,操作类必须能接受bst_tree_node*
 
         template <typename Operation_type>
-        void post_order(Operation_type &&op, recursive_t) { post_order_impl_recursion(root_, op); } // 递归后序,操作类必须能接受tree_node*
+        void post_order(Operation_type &&op, recursive_t) { post_order_impl_recursion(root_, op); } // 递归后序,操作类必须能接受bst_tree_node*
         template <typename Operation_type>
-        void post_order(Operation_type &&op, iterative_t) { post_order_impl_iter(root_, op); } // 迭代后序,操作类必须能接受tree_node*
+        void post_order(Operation_type &&op, iterative_t) { post_order_impl_iter(root_, op); } // 迭代后序,操作类必须能接受bst_tree_node*
         template <typename Operation_type>
-        void post_order(Operation_type &&op) { post_order_impl_iter(root_, op); } // 默认迭代后序,操作类必须能接受tree_node*
+        void post_order(Operation_type &&op) { post_order_impl_iter(root_, op); } // 默认迭代后序,操作类必须能接受bst_tree_node*
 
         template <typename Operation_type>
-        void level_order(Operation_type &&op) { level_order_impl(root_, op); } // 层序,操作类必须能接受tree_node*
+        void level_order(Operation_type &&op) { level_order_impl(root_, op); } // 层序,操作类必须能接受bst_tree_node*
 #pragma endregion
 
 #pragma region const遍历接口
         template <typename Operation_type>
-        void pre_order(Operation_type &&op, recursive_t) const { pre_order_impl_recursion(root_, op); } // 递归先序,操作类必须能接受const tree_node*
+        void pre_order(Operation_type &&op, recursive_t) const { pre_order_impl_recursion(root_, op); } // 递归先序,操作类必须能接受const bst_tree_node*
         template <typename Operation_type>
-        void pre_order(Operation_type &&op, iterative_t) const { pre_order_impl_iter(root_, op); } // 迭代先序,操作类必须能接受const tree_node*
+        void pre_order(Operation_type &&op, iterative_t) const { pre_order_impl_iter(root_, op); } // 迭代先序,操作类必须能接受const bst_tree_node*
         template <typename Operation_type>
-        void pre_order(Operation_type &&op) const { pre_order_impl_iter(root_, op); } // 默认迭代先序,操作类必须能接受const tree_node*
+        void pre_order(Operation_type &&op) const { pre_order_impl_iter(root_, op); } // 默认迭代先序,操作类必须能接受const bst_tree_node*
 
         template <typename Operation_type>
-        void in_order(Operation_type &&op, recursive_t) const { in_order_impl_recursion(root_, op); } // 递归中序,操作类必须能接受const tree_node*
+        void in_order(Operation_type &&op, recursive_t) const { in_order_impl_recursion(root_, op); } // 递归中序,操作类必须能接受const bst_tree_node*
         template <typename Operation_type>
-        void in_order(Operation_type &&op, iterative_t) const { in_order_impl_iter(root_, op); } // 迭代中序,操作类必须能接受const tree_node*
+        void in_order(Operation_type &&op, iterative_t) const { in_order_impl_iter(root_, op); } // 迭代中序,操作类必须能接受const bst_tree_node*
         template <typename Operation_type>
-        void in_order(Operation_type &&op) const { in_order_impl_iter(root_, op); } // 默认迭代中序,操作类必须能接受const tree_node*
+        void in_order(Operation_type &&op) const { in_order_impl_iter(root_, op); } // 默认迭代中序,操作类必须能接受const bst_tree_node*
 
         template <typename Operation_type>
-        void post_order(Operation_type &&op, recursive_t) const { post_order_impl_recursion(root_, op); } // 递归后序,操作类必须能接受const tree_node*
+        void post_order(Operation_type &&op, recursive_t) const { post_order_impl_recursion(root_, op); } // 递归后序,操作类必须能接受const bst_tree_node*
         template <typename Operation_type>
-        void post_order(Operation_type &&op, iterative_t) const { post_order_impl_iter(root_, op); } // 迭代后序,操作类必须能接受const tree_node*
+        void post_order(Operation_type &&op, iterative_t) const { post_order_impl_iter(root_, op); } // 迭代后序,操作类必须能接受const bst_tree_node*
         template <typename Operation_type>
-        void post_order(Operation_type &&op) const { post_order_impl_iter(root_, op); } // 默认迭代后序,操作类必须能接受const tree_node*
+        void post_order(Operation_type &&op) const { post_order_impl_iter(root_, op); } // 默认迭代后序,操作类必须能接受const bst_tree_node*
 
         template <typename Operation_type>
-        void level_order(Operation_type &&op) const { level_order_impl(root_, op); } // 层序,操作类必须能接受const tree_node*
+        void level_order(Operation_type &&op) const { level_order_impl(root_, op); } // 层序,操作类必须能接受const bst_tree_node*
 #pragma endregion
 
         size_t size() const
@@ -468,49 +468,49 @@ namespace gyx
             return get_height(root_);
         }
 
-        tree_node *root() { return root_; }
-        const tree_node *root() const { return root_; }
+        bst_tree_node *root() { return root_; }
+        const bst_tree_node *root() const { return root_; }
 
         template <typename U = T, typename std::enable_if<std::is_same<U, int>::value, int>::type = 0>
-        pair<tree_node *, bool> insert(const T &val, bool is_testing) // 如果是实验使用，第二个参数应为true
+        pair<bst_tree_node *, bool> insert(const T &val, bool is_testing) // 如果是实验使用，第二个参数应为true
         {
             int xor_sum = 0;
             if (!root_) // 空树，直接当做根
             {
-                root_ = new tree_node(val);
+                root_ = new bst_tree_node(val);
                 size_++;
                 if (is_testing)
                 {
                     std::cout << xor_sum << '\n';
                 }
-                return pair<tree_node *, bool>(root_, true);
+                return pair<bst_tree_node *, bool>(root_, true);
             }
 
             auto [prev, cur] = find_val_impl(val, is_testing, true);
 
             if (cur) // 已存在
             {
-                return pair<tree_node *, bool>(cur, false);
+                return pair<bst_tree_node *, bool>(cur, false);
             }
 
             if (cmp(prev->val_, val))
             {
-                cur = prev->right_ = new tree_node(val, prev);
+                cur = prev->right_ = new bst_tree_node(val, prev);
             }
             else
             {
-                cur = prev->left_ = new tree_node(val, prev);
+                cur = prev->left_ = new bst_tree_node(val, prev);
             }
             size_++;
 
             // 向上修正lft_sz
             maintain_lft_sz(cur, true);
 
-            return pair<tree_node *, bool>(cur, true);
+            return pair<bst_tree_node *, bool>(cur, true);
         }
 
         template <typename U = T, typename std::enable_if<std::is_same<U, int>::value, int>::type = 0>
-        tree_node *find(const T &val, bool is_testing) // 如果是实验使用，第二个参数应为true
+        bst_tree_node *find(const T &val, bool is_testing) // 如果是实验使用，第二个参数应为true
         {
             return find_val_impl(val, is_testing).second;
         }
@@ -528,7 +528,7 @@ namespace gyx
         }
 
         template <typename U = T, typename std::enable_if<std::is_same<U, int>::value, int>::type = 0>
-        tree_node *find_idx(size_t idx, bool is_testing) // 如果是实验使用，第二个参数应为true
+        bst_tree_node *find_idx(size_t idx, bool is_testing) // 如果是实验使用，第二个参数应为true
         {
             return find_idx_impl(idx, is_testing).second;
         }
@@ -545,38 +545,38 @@ namespace gyx
             return cur;
         }
 
-        pair<tree_node *, bool> insert(const T &val)
+        pair<bst_tree_node *, bool> insert(const T &val)
         {
             if (!root_) // 空树，直接当做根
             {
-                root_ = new tree_node(val);
-                return pair<tree_node *, bool>(root_, true);
+                root_ = new bst_tree_node(val);
+                return pair<bst_tree_node *, bool>(root_, true);
             }
 
             auto [prev, cur] = find_val_impl(val);
 
             if (cur) // 已存在
             {
-                return pair<tree_node *, bool>(cur, false);
+                return pair<bst_tree_node *, bool>(cur, false);
             }
 
             if (cmp(prev->val_, val))
             {
-                cur = prev->right_ = new tree_node(val, prev);
+                cur = prev->right_ = new bst_tree_node(val, prev);
             }
             else
             {
-                cur = prev->left_ = new tree_node(val, prev);
+                cur = prev->left_ = new bst_tree_node(val, prev);
             }
             size_++;
 
             // 向上修正lft_sz
             maintain_lft_sz(cur, true);
 
-            return pair<tree_node *, bool>(cur, true);
+            return pair<bst_tree_node *, bool>(cur, true);
         }
 
-        tree_node *find(const T &val)
+        bst_tree_node *find(const T &val)
         {
             return find_val_impl(val).second;
         }
@@ -588,7 +588,7 @@ namespace gyx
             return cur;
         }
 
-        tree_node *find_idx(size_t idx)
+        bst_tree_node *find_idx(size_t idx)
         {
             return find_idx_impl(idx).second;
         }

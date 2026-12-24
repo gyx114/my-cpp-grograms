@@ -7,25 +7,25 @@
 
 namespace gyx
 {
-    struct base_node // 供哨兵节点使用，无数据，只有prev和next
+    struct list_base_node // 供哨兵节点使用，无数据，只有prev和next
     {
-        base_node *next_;
-        base_node *prev_;
+        list_base_node *next_;
+        list_base_node *prev_;
 
-        base_node(base_node *next = nullptr, base_node *prev = nullptr) : next_(next), prev_(prev) {}
-        virtual ~base_node() {}
+        list_base_node(list_base_node *next = nullptr, list_base_node *prev = nullptr) : next_(next), prev_(prev) {}
+        virtual ~list_base_node() {}
     };
 
     template <typename T>
-    struct node : public base_node
+    struct list_node : public list_base_node
     {
         T data_;
 
-        node(const T &data, base_node *next = nullptr, base_node *prev = nullptr) : base_node(next, prev), data_(data) {}
-        node(T &&data, base_node *next = nullptr, base_node *prev = nullptr) : base_node(next, prev), data_(move(data)) {}
+        list_node(const T &data, list_base_node *next = nullptr, list_base_node *prev = nullptr) : list_base_node(next, prev), data_(data) {}
+        list_node(T &&data, list_base_node *next = nullptr, list_base_node *prev = nullptr) : list_base_node(next, prev), data_(move(data)) {}
         template <typename... Args>
-        node(base_node *next, base_node *prev, Args &&...args) : base_node(next, prev), data_(std::forward<Args>(args)...) {}
-        ~node() {}
+        list_node(list_base_node *next, list_base_node *prev, Args &&...args) : list_base_node(next, prev), data_(std::forward<Args>(args)...) {}
+        ~list_node() {}
     };
 
     template <typename T>
@@ -41,17 +41,17 @@ namespace gyx
         using const_reference = const T &;
 
     private:
-        base_node sentinel; // 哨兵节点，栈上初始化，自己析构
+        list_base_node sentinel; // 哨兵节点，栈上初始化，自己析构
         size_type size_;
 
         template <typename cmp_type>
-        static base_node *merge(base_node *a, base_node *b, cmp_type cmp) // 合并两个有序,双向,无环,无哨兵链表，返回新头
+        static list_base_node *merge(list_base_node *a, list_base_node *b, cmp_type cmp) // 合并两个有序,双向,无环,无哨兵链表，返回新头
         {
-            base_node dummy;
-            base_node *p_merged = &dummy;
+            list_base_node dummy;
+            list_base_node *p_merged = &dummy;
             while (a && b)
             {
-                if (cmp(static_cast<const node<T> *>(b)->data_, static_cast<const node<T> *>(a)->data_))
+                if (cmp(static_cast<const list_node<T> *>(b)->data_, static_cast<const list_node<T> *>(a)->data_))
                 {
                     p_merged->next_ = b;
                     b->prev_ = p_merged;
@@ -78,15 +78,15 @@ namespace gyx
             return dummy.next_;
         }
 
-        static base_node *merge(base_node *a, base_node *b) // 使用默认比较器
+        static list_base_node *merge(list_base_node *a, list_base_node *b) // 使用默认比较器
         {
             return merge(a, b, less<T>());
         }
 
-        static base_node *split_list(base_node *from, size_type cnt) // 从from开始数cnt个，然后断开，返回断开点后的节点指针
+        static list_base_node *split_list(list_base_node *from, size_type cnt) // 从from开始数cnt个，然后断开，返回断开点后的节点指针
         {
-            base_node *ret = from;
-            base_node *pre = nullptr;
+            list_base_node *ret = from;
+            list_base_node *pre = nullptr;
             if (from)
             {
                 for (size_type i = 0; i < cnt && ret; i++)
@@ -103,22 +103,22 @@ namespace gyx
         }
 
         template <typename cmp_type>
-        static base_node *merge_sort(base_node *head, cmp_type cmp)
+        static list_base_node *merge_sort(list_base_node *head, cmp_type cmp)
         {
             size_type n = 0; // 链表大小
-            for (base_node *p = head; p != nullptr; p = p->next_)
+            for (list_base_node *p = head; p != nullptr; p = p->next_)
             {
                 n++;
             }
-            base_node dummy(head, nullptr);
+            list_base_node dummy(head, nullptr);
             for (size_type width = 1; width < n; width <<= 1)
             {
-                base_node *cur = dummy.next_;  // 当前要归并的两个相邻区间的开头
-                base_node *last_tail = &dummy; // 上波归并的尾节点，用于接上这次归并的头,同时也用于把dummy和头连起来
-                while (cur)                    // 对每个归并操作
+                list_base_node *cur = dummy.next_;  // 当前要归并的两个相邻区间的开头
+                list_base_node *last_tail = &dummy; // 上波归并的尾节点，用于接上这次归并的头,同时也用于把dummy和头连起来
+                while (cur)                         // 对每个归并操作
                 {
-                    base_node *left = cur;                      // 归并的第一个链表头
-                    base_node *right = split_list(left, width); // 归并的第二个链表头
+                    list_base_node *left = cur;                      // 归并的第一个链表头
+                    list_base_node *right = split_list(left, width); // 归并的第二个链表头
                     cur = split_list(right, width);
                     last_tail->next_ = merge(left, right, cmp);
 
@@ -132,7 +132,7 @@ namespace gyx
             return dummy.next_;
         }
 
-        static base_node *merge_sort(base_node *head)
+        static list_base_node *merge_sort(list_base_node *head)
         {
             return merge_sort(head, less<T>());
         }
@@ -141,11 +141,11 @@ namespace gyx
         class iterator // 双向迭代器
         {
         private:
-            base_node *pnode_;
+            list_base_node *pnode_;
             friend class list;
 
         public:
-            explicit iterator(base_node *pnode) : pnode_(pnode) {}
+            explicit iterator(list_base_node *pnode) : pnode_(pnode) {}
             iterator(const iterator &other) : pnode_(other.pnode_) {}
             ~iterator() = default;
 
@@ -157,7 +157,7 @@ namespace gyx
 
             T &operator*() const
             {
-                return static_cast<node<T> *>(pnode_)->data_;
+                return static_cast<list_node<T> *>(pnode_)->data_;
             }
 
             T *operator->() const
@@ -203,11 +203,11 @@ namespace gyx
         class const_iterator // 双向const迭代器
         {
         private:
-            const base_node *pnode_;
+            const list_base_node *pnode_;
             friend class list;
 
         public:
-            explicit const_iterator(const base_node *pnode) : pnode_(pnode) {}
+            explicit const_iterator(const list_base_node *pnode) : pnode_(pnode) {}
             const_iterator(const const_iterator &other) : pnode_(other.pnode_) {}
             const_iterator(const iterator &other) : pnode_(other.pnode_) {}
 
@@ -221,7 +221,7 @@ namespace gyx
 
             const T &operator*() const
             {
-                return static_cast<const node<T> *>(pnode_)->data_;
+                return static_cast<const list_node<T> *>(pnode_)->data_;
             }
 
             const T *operator->() const
@@ -309,8 +309,8 @@ namespace gyx
         /*---插入/删除---*/
         iterator insert(iterator pos, const T &val)
         {
-            base_node *p = pos.pnode_;
-            node<T> *new_node = new node<T>(val, p, p->prev_);
+            list_base_node *p = pos.pnode_;
+            list_node<T> *new_node = new list_node<T>(val, p, p->prev_);
             p->prev_->next_ = new_node;
             p->prev_ = new_node;
             size_++;
@@ -319,8 +319,8 @@ namespace gyx
 
         iterator insert(iterator pos, T &&val)
         {
-            base_node *p = pos.pnode_;
-            node<T> *new_node = new node<T>(move(val), p, p->prev_);
+            list_base_node *p = pos.pnode_;
+            list_node<T> *new_node = new list_node<T>(move(val), p, p->prev_);
             p->prev_->next_ = new_node;
             p->prev_ = new_node;
             size_++;
@@ -330,8 +330,8 @@ namespace gyx
         template <typename... Args>
         iterator emplace(iterator pos, Args &&...args)
         {
-            base_node *p = pos.pnode_;
-            node<T> *new_node = new node<T>(p, p->prev_, std::forward<Args>(args)...);
+            list_base_node *p = pos.pnode_;
+            list_node<T> *new_node = new list_node<T>(p, p->prev_, std::forward<Args>(args)...);
             p->prev_->next_ = new_node;
             p->prev_ = new_node;
             size_++;
@@ -344,8 +344,8 @@ namespace gyx
             {
                 return end();
             }
-            base_node *p = pos.pnode_;
-            base_node *pnext_ = p->next_;
+            list_base_node *p = pos.pnode_;
+            list_base_node *pnext_ = p->next_;
             p->prev_->next_ = p->next_;
             p->next_->prev_ = p->prev_;
             delete p; // 虚析构自己处理去吧
@@ -369,10 +369,10 @@ namespace gyx
         /*---清空---*/
         void clear()
         {
-            base_node *cur = sentinel.next_;
+            list_base_node *cur = sentinel.next_;
             while (cur != &sentinel)
             {
-                base_node *nxt = cur->next_;
+                list_base_node *nxt = cur->next_;
                 delete cur;
                 cur = nxt;
             }
@@ -437,7 +437,7 @@ namespace gyx
         /*---原地逆置---*/
         void reverse()
         {
-            base_node *p = &sentinel;
+            list_base_node *p = &sentinel;
             do
             {
                 gyx::swap(p->prev_, p->next_);
@@ -458,17 +458,17 @@ namespace gyx
                 return;
             }
             // 断环，变成普通双向链表
-            base_node *tail = sentinel.prev_;
-            base_node *head = sentinel.next_;
+            list_base_node *tail = sentinel.prev_;
+            list_base_node *head = sentinel.next_;
             tail->next_ = nullptr;
             sentinel.prev_ = nullptr;
             sentinel.next_ = nullptr;
             head->prev_ = nullptr;
-            base_node *new_head = merge_sort(head, cmp);
+            list_base_node *new_head = merge_sort(head, cmp);
             // 恢复结构
             sentinel.next_ = new_head;
             new_head->prev_ = &sentinel;
-            base_node *new_tail = new_head;
+            list_base_node *new_tail = new_head;
             while (new_tail && new_tail->next_)
             {
                 new_tail = new_tail->next_;
@@ -482,7 +482,7 @@ namespace gyx
         {
             // 不能简单交换哨兵，因为首尾元素还连着原哨兵
             // 处理哨兵
-            auto tmp = size_ ? sentinel : base_node(&(other.sentinel), &(other.sentinel));
+            auto tmp = size_ ? sentinel : list_base_node(&(other.sentinel), &(other.sentinel));
             sentinel.next_ = other.size_ ? other.sentinel.next_ : &sentinel;
             sentinel.prev_ = other.size_ ? other.sentinel.prev_ : &sentinel;
             other.sentinel = tmp;

@@ -13,29 +13,29 @@ namespace gyx
     class binary_tree
     {
     public:
-        class tree_node
+        class binary_tree_node
         {
             friend class binary_tree;
 
         private:
             T val_;
-            tree_node *left_;
-            tree_node *right_;
+            binary_tree_node *left_;
+            binary_tree_node *right_;
 
         public:
-            explicit tree_node(const T &v, tree_node *l = nullptr, tree_node *r = nullptr) : val_(v), left_(l), right_(r) {}
-            explicit tree_node(T &&v, tree_node *l = nullptr, tree_node *r = nullptr) : val_(move(v)), left_(l), right_(r) {}
-            ~tree_node() {}
+            explicit binary_tree_node(const T &v, binary_tree_node *l = nullptr, binary_tree_node *r = nullptr) : val_(v), left_(l), right_(r) {}
+            explicit binary_tree_node(T &&v, binary_tree_node *l = nullptr, binary_tree_node *r = nullptr) : val_(move(v)), left_(l), right_(r) {}
+            ~binary_tree_node() {}
 
-            tree_node(const tree_node &other) = default;
-            tree_node(tree_node &&other) noexcept : val_(move(other.val_)), left_(other.left_), right_(other.right_)
+            binary_tree_node(const binary_tree_node &other) = default;
+            binary_tree_node(binary_tree_node &&other) noexcept : val_(move(other.val_)), left_(other.left_), right_(other.right_)
             {
                 other.left_ = nullptr;
                 other.right_ = nullptr;
             }
 
-            tree_node &operator=(const tree_node &other) = default;
-            tree_node &operator=(tree_node &&other) noexcept
+            binary_tree_node &operator=(const binary_tree_node &other) = default;
+            binary_tree_node &operator=(binary_tree_node &&other) noexcept
             {
                 if (this != &other)
                 {
@@ -50,22 +50,22 @@ namespace gyx
 
             T &value() { return val_; }
             const T &value() const { return val_; }
-            tree_node *left() { return left_; }
-            tree_node *right() { return right_; }
-            const tree_node *left() const { return left_; }
-            const tree_node *right() const { return right_; }
+            binary_tree_node *left() { return left_; }
+            binary_tree_node *right() { return right_; }
+            const binary_tree_node *left() const { return left_; }
+            const binary_tree_node *right() const { return right_; }
         };
 
     private:
-        tree_node *root_;
+        binary_tree_node *root_;
 
         void destroy() // 后序，迭代地析构所有节点
         {
-            post_order([](tree_node *n) -> void
+            post_order([](binary_tree_node *n) -> void
                        { delete n; });
         }
 
-        size_t get_height(const tree_node *rt) const
+        size_t get_height(const binary_tree_node *rt) const
         {
             if (!rt)
             {
@@ -74,13 +74,13 @@ namespace gyx
             return 1 + max(get_height(rt->left_), get_height(rt->right_));
         }
 
-        tree_node *build_tree(const vector<T> &preorder, const vector<T> &inorder, int pre_begin, int in_begin, int length)
+        binary_tree_node *build_tree(const vector<T> &preorder, const vector<T> &inorder, int pre_begin, int in_begin, int length)
         {
             if (length == 0)
             {
                 return nullptr;
             }
-            tree_node *rt = new tree_node(preorder[pre_begin]);
+            binary_tree_node *rt = new binary_tree_node(preorder[pre_begin]);
             int rt_idx = in_begin;
             while (inorder[rt_idx] != rt->val_)
             {
@@ -115,19 +115,19 @@ namespace gyx
 
         binary_tree(const T &val, binary_tree &&l, binary_tree &&r) // 左右子树构造，只接受右值
         {
-            root_ = new tree_node(val, l.root_, r.root_);
+            root_ = new binary_tree_node(val, l.root_, r.root_);
             l.root_ = nullptr;
             r.root_ = nullptr;
         }
         binary_tree(T &&val, binary_tree &&l, binary_tree &&r) // 左右子树构造
         {
-            root_ = new tree_node(move(val), l.root_, r.root_);
+            root_ = new binary_tree_node(move(val), l.root_, r.root_);
             l.root_ = nullptr;
             r.root_ = nullptr;
         }
 
-        explicit binary_tree(const T &val) : root_(new tree_node(val)) {}  // 单根构造
-        explicit binary_tree(T &&val) : root_(new tree_node(move(val))) {} // 单根构造
+        explicit binary_tree(const T &val) : root_(new binary_tree_node(val)) {}  // 单根构造
+        explicit binary_tree(T &&val) : root_(new binary_tree_node(move(val))) {} // 单根构造
 
         binary_tree(const vector<T> &preorder, const vector<T> &inorder) // 前序+中序构造，需要调用者保证合法
         {
@@ -137,10 +137,10 @@ namespace gyx
         template <typename U = T, typename std::enable_if<std::is_same<U, int>::value, int>::type = 0>
         binary_tree(int n, construct_from_input_t) // 对于值类型为int的树特化一个构造(用于作业要求)
         {
-            auto v = vector<tree_node *>(n + 1, nullptr);
+            auto v = vector<binary_tree_node *>(n + 1, nullptr);
             for (int i = 1; i <= n; i++)
             {
-                v[i] = new tree_node(i);
+                v[i] = new binary_tree_node(i);
             }
             for (int i = 1; i <= n; i++)
             {
@@ -164,60 +164,60 @@ namespace gyx
 
 #pragma region 非const遍历接口
         template <typename Operation_type>
-        void pre_order(Operation_type &&op, recursive_t) { pre_order_impl_recursion(root_, op); } // 递归先序,操作类必须能接受tree_node*
+        void pre_order(Operation_type &&op, recursive_t) { pre_order_impl_recursion(root_, op); } // 递归先序,操作类必须能接受binary_tree_node*
         template <typename Operation_type>
-        void pre_order(Operation_type &&op, iterative_t) { pre_order_impl_iter(root_, op); } // 迭代先序,操作类必须能接受tree_node*
+        void pre_order(Operation_type &&op, iterative_t) { pre_order_impl_iter(root_, op); } // 迭代先序,操作类必须能接受binary_tree_node*
         template <typename Operation_type>
-        void pre_order(Operation_type &&op) { pre_order_impl_iter(root_, op); } // 默认迭代先序,操作类必须能接受tree_node*
+        void pre_order(Operation_type &&op) { pre_order_impl_iter(root_, op); } // 默认迭代先序,操作类必须能接受binary_tree_node*
 
         template <typename Operation_type>
-        void in_order(Operation_type &&op, recursive_t) { in_order_impl_recursion(root_, op); } // 递归中序,操作类必须能接受tree_node*
+        void in_order(Operation_type &&op, recursive_t) { in_order_impl_recursion(root_, op); } // 递归中序,操作类必须能接受binary_tree_node*
         template <typename Operation_type>
-        void in_order(Operation_type &&op, iterative_t) { in_order_impl_iter(root_, op); } // 迭代中序,操作类必须能接受tree_node*
+        void in_order(Operation_type &&op, iterative_t) { in_order_impl_iter(root_, op); } // 迭代中序,操作类必须能接受binary_tree_node*
         template <typename Operation_type>
-        void in_order(Operation_type &&op) { in_order_impl_iter(root_, op); } // 默认迭代中序,操作类必须能接受tree_node*
+        void in_order(Operation_type &&op) { in_order_impl_iter(root_, op); } // 默认迭代中序,操作类必须能接受binary_tree_node*
 
         template <typename Operation_type>
-        void post_order(Operation_type &&op, recursive_t) { post_order_impl_recursion(root_, op); } // 递归后序,操作类必须能接受tree_node*
+        void post_order(Operation_type &&op, recursive_t) { post_order_impl_recursion(root_, op); } // 递归后序,操作类必须能接受binary_tree_node*
         template <typename Operation_type>
-        void post_order(Operation_type &&op, iterative_t) { post_order_impl_iter(root_, op); } // 迭代后序,操作类必须能接受tree_node*
+        void post_order(Operation_type &&op, iterative_t) { post_order_impl_iter(root_, op); } // 迭代后序,操作类必须能接受binary_tree_node*
         template <typename Operation_type>
-        void post_order(Operation_type &&op) { post_order_impl_iter(root_, op); } // 默认迭代后序,操作类必须能接受tree_node*
+        void post_order(Operation_type &&op) { post_order_impl_iter(root_, op); } // 默认迭代后序,操作类必须能接受binary_tree_node*
 
         template <typename Operation_type>
-        void level_order(Operation_type &&op) { level_order_impl(root_, op); } // 层序,操作类必须能接受tree_node*
+        void level_order(Operation_type &&op) { level_order_impl(root_, op); } // 层序,操作类必须能接受binary_tree_node*
 #pragma endregion
 
 #pragma region const遍历接口
         template <typename Operation_type>
-        void pre_order(Operation_type &&op, recursive_t) const { pre_order_impl_recursion(root_, op); } // 递归先序,操作类必须能接受const tree_node*
+        void pre_order(Operation_type &&op, recursive_t) const { pre_order_impl_recursion(root_, op); } // 递归先序,操作类必须能接受const binary_tree_node*
         template <typename Operation_type>
-        void pre_order(Operation_type &&op, iterative_t) const { pre_order_impl_iter(root_, op); } // 迭代先序,操作类必须能接受const tree_node*
+        void pre_order(Operation_type &&op, iterative_t) const { pre_order_impl_iter(root_, op); } // 迭代先序,操作类必须能接受const binary_tree_node*
         template <typename Operation_type>
-        void pre_order(Operation_type &&op) const { pre_order_impl_iter(root_, op); } // 默认迭代先序,操作类必须能接受const tree_node*
+        void pre_order(Operation_type &&op) const { pre_order_impl_iter(root_, op); } // 默认迭代先序,操作类必须能接受const binary_tree_node*
 
         template <typename Operation_type>
-        void in_order(Operation_type &&op, recursive_t) const { in_order_impl_recursion(root_, op); } // 递归中序,操作类必须能接受const tree_node*
+        void in_order(Operation_type &&op, recursive_t) const { in_order_impl_recursion(root_, op); } // 递归中序,操作类必须能接受const binary_tree_node*
         template <typename Operation_type>
-        void in_order(Operation_type &&op, iterative_t) const { in_order_impl_iter(root_, op); } // 迭代中序,操作类必须能接受const tree_node*
+        void in_order(Operation_type &&op, iterative_t) const { in_order_impl_iter(root_, op); } // 迭代中序,操作类必须能接受const binary_tree_node*
         template <typename Operation_type>
-        void in_order(Operation_type &&op) const { in_order_impl_iter(root_, op); } // 默认迭代中序,操作类必须能接受const tree_node*
+        void in_order(Operation_type &&op) const { in_order_impl_iter(root_, op); } // 默认迭代中序,操作类必须能接受const binary_tree_node*
 
         template <typename Operation_type>
-        void post_order(Operation_type &&op, recursive_t) const { post_order_impl_recursion(root_, op); } // 递归后序,操作类必须能接受const tree_node*
+        void post_order(Operation_type &&op, recursive_t) const { post_order_impl_recursion(root_, op); } // 递归后序,操作类必须能接受const binary_tree_node*
         template <typename Operation_type>
-        void post_order(Operation_type &&op, iterative_t) const { post_order_impl_iter(root_, op); } // 迭代后序,操作类必须能接受const tree_node*
+        void post_order(Operation_type &&op, iterative_t) const { post_order_impl_iter(root_, op); } // 迭代后序,操作类必须能接受const binary_tree_node*
         template <typename Operation_type>
-        void post_order(Operation_type &&op) const { post_order_impl_iter(root_, op); } // 默认迭代后序,操作类必须能接受const tree_node*
+        void post_order(Operation_type &&op) const { post_order_impl_iter(root_, op); } // 默认迭代后序,操作类必须能接受const binary_tree_node*
 
         template <typename Operation_type>
-        void level_order(Operation_type &&op) const { level_order_impl(root_, op); } // 层序,操作类必须能接受const tree_node*
+        void level_order(Operation_type &&op) const { level_order_impl(root_, op); } // 层序,操作类必须能接受const binary_tree_node*
 #pragma endregion
 
         size_t size() const
         {
             size_t sz = 0;
-            pre_order([&sz](const tree_node *) -> void
+            pre_order([&sz](const binary_tree_node *) -> void
                       { sz++; });
             return sz;
         }
@@ -227,8 +227,8 @@ namespace gyx
             return get_height(root_);
         }
 
-        tree_node *root() { return root_; }
-        const tree_node *root() const { return root_; }
+        binary_tree_node *root() { return root_; }
+        const binary_tree_node *root() const { return root_; }
     };
 
 } // namespace gyx
