@@ -78,26 +78,13 @@ namespace gyx
 
         node_type *find_min() // 从二项堆中找出最小节点
         {
-            if (ptrees.empty())
-            {
-                return nullptr;
-            }
-            node_type *pmin_node = nullptr;
-            Cmp cmp;
-            for (node_type *pt : ptrees)
-            {
-                if (!pmin_node || cmp(*pt, *pmin_node))
-                {
-                    pmin_node = pt;
-                }
-            }
-            return pmin_node;
+            auto it = extract_min_impl(ptrees);
+            return (it == ptrees.end()) ? nullptr : *it;
         }
 
         binomial_heap union_heap(binomial_heap &&h1, binomial_heap &&h2) // 合并两个堆，返回新堆
         {                                                                // 本质二进制加法，当前位不同就直接1，两个1就进位
             binomial_heap ret;
-            auto it = ret.ptrees.begin();
             while (!h1.ptrees.empty() || !h2.ptrees.empty()) // 归并处理
             {
                 node_type *selected = nullptr;
@@ -132,23 +119,16 @@ namespace gyx
                 }
 
                 // ret中插入被选中的树
-                while (true)
+                // 由于归并时相同度数的树会合并，所以一定会在结果链表的尾部操作
+                if (ret.ptrees.empty() || ret.ptrees.back()->level < selected->level)
                 {
-                    if (it == ret.ptrees.end() || (*it)->level > selected->level)
-                    {
-                        it = ret.ptrees.insert(it, selected);
-                        break; // 循环出口，在合适的位置插入
-                    }
-                    else if ((*it)->level < selected->level)
-                    {
-                        it++;
-                    }
-                    else
-                    { // 遇到了level相同的树，需要合并成更大的
-                        auto tmp = *it;
-                        it = ret.ptrees.erase(it);
-                        selected = link_trees(tmp, selected);
-                    }
+                    ret.ptrees.push_back(selected);
+                }
+                else
+                {
+                    auto tmp = ret.ptrees.back();
+                    ret.ptrees.pop_back();
+                    ret.ptrees.push_back(link_trees(tmp, selected));
                 }
             }
             ret.n = h1.n + h2.n;
@@ -161,11 +141,6 @@ namespace gyx
         { // 插入一个元素，相当于union一个单节点堆
             binomial_heap tmp(v);
             operator=(union_heap(move(*this), move(tmp)));
-        }
-
-        typename list<node_type *>::iterator extract_min() // 从堆中找一个根最小的树，返回这个树对应的迭代器
-        {
-            return extract_min_impl(ptrees);
         }
 
         node_type *decrease_key(node_type *pnode, const T &x, bool to_infinitesimal = false /*是否变成无穷小*/) // 把某个key减小x，返回这个新key位于哪里
@@ -218,11 +193,11 @@ namespace gyx
 
         bool empty() const noexcept { return !n; }
 
-        T peek() { return (*extract_min())->val; }
+        T peek() { return (*extract_min_impl(ptrees))->val; }
 
         T pop()
         {
-            node_type *pnode = *extract_min();
+            node_type *pnode = *extract_min_impl(ptrees);
             T ret = pnode->val;
             delete_node(pnode);
             return ret;
